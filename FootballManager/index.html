@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Football Manager</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- MAIN MENU -->
+  <section id="main-menu" class="screen center">
+    <h1>⚽ Football Manager</h1>
+    <div class="menu-buttons">
+      <button id="btn-new">Napravi menadžera</button>
+      <button id="btn-settings">Podešavanja</button>
+      <button id="btn-about">O igri</button>
+    </div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section id="settings-section" class="screen hidden">
+    <h2>Podešavanja (pravila)</h2>
+    <div style="max-width:560px;margin:0 auto;text-align:left">
+      <label>Minimalni broj golmana: <input id="setting-min-gk" type="number" min="1" value="2"></label>
+      <label>Minimalni broj igrača ukupno (min za simulaciju): <input id="setting-min-total" type="number" min="7" value="11"></label>
+      <label>Obavezno 4 igrača po poziciji? <select id="setting-need-4"><option value="true">Da</option><option value="false">Ne</option></select></label>
+      <div style="margin-top:10px">
+        <button id="settings-save">Sačuvaj</button>
+        <button id="settings-back" class="secondary">Nazad</button>
+      </div>
+      <p class="muted small">Napomena: pravila utiču na to da li se meč može odigrati (ako tim nema minimalno zahtevan broj igrača po poziciji/golmana).</p>
+    </div>
+  </section>
+
+  <!-- CREATE MANAGER -->
+  <section id="create-manager" class="screen hidden">
+    <h2>Kreiraj menadžera</h2>
+    <form id="manager-form">
+      <input id="first-name" type="text" placeholder="Ime" required />
+      <input id="last-name"  type="text" placeholder="Prezime" required />
+      <label class="file-label">
+        Izaberi sliku menadžera (opciono)
+        <input id="manager-image" type="file" accept="image/*" />
+      </label>
+      <div class="form-buttons">
+        <button type="submit" id="btn-next">Dalje — izaberi ligu</button>
+        <button type="button" id="btn-create-back" class="secondary">Nazad</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- LEAGUE SELECTION -->
+  <section id="league-select" class="screen hidden">
+    <h2>Izaberi ligu</h2>
+    <div class="league-buttons">
+      <button id="btn-superliga">🇷🇸 Superliga Srbije</button>
+    </div>
+  </section>
+
+  <!-- TEAM SELECTION -->
+  <section id="team-select" class="screen hidden">
+    <h2>Izaberi klub</h2>
+    <div id="team-buttons" class="team-buttons"></div>
+    <div class="form-buttons">
+      <button id="btn-team-back" class="secondary">Nazad</button>
+    </div>
+  </section>
+
+  <!-- DASHBOARD -->
+  <section id="dashboard" class="hidden">
+    <div class="dashboard-header">
+      <div class="manager-info">
+        <img id="manager-pic" src="images/default.png" alt="Menadžer" />
+        <div>
+          <div id="welcome-text" class="big">Dobrodošli!</div>
+          <div id="manager-fullname" class="muted"></div>
+          <div id="team-name" class="muted small"></div>
+        </div>
+      </div>
+
+      <div class="dashboard-actions">
+        <button id="btn-save">💾 Sačuvaj</button>
+        <button id="btn-delete" class="danger">🗑️ Izbriši nalog</button>
+      </div>
+    </div>
+
+    <nav class="tabs">
+      <button class="tab active" data-tab="home">Početna</button>
+      <button class="tab" data-tab="players">Tvoji igrači</button>
+      <button class="tab" data-tab="academy">Omladinska škola</button>
+      <button class="tab" data-tab="transfers">Transferi</button>
+      <button class="tab" data-tab="inbox">Sanduče <span id="inbox-badge" class="badge hidden">0</span></button>
+      <button class="tab" data-tab="tactics">Taktike</button>
+      <button class="tab" data-tab="finance">Finansije</button>
+    </nav>
+
+    <div class="tab-panels">
+      <div id="panel-home" class="panel active">
+        <h3>📊 Tabela Superlige</h3>
+        <div class="season-round">
+          <span>Sezona: <strong id="seasonDisplay">1</strong></span>
+          <span class="sep">|</span>
+          <span>Kolo: <strong id="roundDisplay">1</strong></span>
+          <button id="btn-simulate-round" class="secondary" title="Simuliraj trenutno kolo">Simuliraj kolo</button>
+          <button id="btn-play-match" class="secondary" title="Igraj meč uživo">Igraj meč uživo</button>
+          <button id="btn-simulate-season" class="secondary" title="Simuliraj sezonu">Simuliraj sezonu</button>
+          <button id="btn-reset-table" class="secondary" title="Resetuj tabelu">Resetuj tabelu</button>
+        </div>
+
+        <table id="league-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Tim</th>
+              <th>Logo</th>
+              <th>Bodovi</th>
+              <th>Odigrao</th>
+              <th>W</th>
+              <th>D</th>
+              <th>L</th>
+              <th>GF</th>
+              <th>GA</th>
+              <th>GD</th>
+              <th>Budžet</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+
+        <div id="next-match" class="next-match">
+          <h4>Sledeći meč</h4>
+          <div id="next-match-content">Nije izabran tim.</div>
+        </div>
+
+        <div id="match-log" class="match-log">
+          <h4>Događaji meča</h4>
+          <div id="match-log-content">Nema odigranih utakmica.</div>
+        </div>
+      </div>
+
+      <div id="panel-players" class="panel">
+        <h3>👥 Tvoji igrači</h3>
+        <div id="players-grid" class="players-grid"></div>
+        <div id="avg-stats" class="stats-box"></div>
+      </div>
+
+      <div id="panel-academy" class="panel">
+        <h3>🏫 Omladinska škola</h3>
+        <div id="academy-info" class="stats-box"></div>
+        <div id="academy-grid" class="players-grid"></div>
+      </div>
+
+      <div id="panel-transfers" class="panel">
+        <h3>💰 Transferi (Tržište)</h3>
+        <p>Pregled svih igrača iz liga — cene su automatski formirane. (Ne prikazuju se tvoji igrači u tržištu.)</p>
+        <div id="transfer-controls" style="margin:10px 0">
+          <label>Početni budžet menadžera: <input id="managerBudgetInput" type="number" value="5000000" step="100000"></label>
+          <button id="btn-update-budget" class="secondary">Podesi budžet</button>
+        </div>
+        <div id="transfers-list"></div>
+      </div>
+
+      <div id="panel-inbox" class="panel">
+        <h3>📬 Sanduče</h3>
+        <div class="inbox-controls" style="margin-bottom:8px">
+          <button class="inbox-filter" data-filter="all">Sve</button>
+          <button class="inbox-filter" data-filter="offer">Ponude</button>
+          <button class="inbox-filter" data-filter="info">Info</button>
+        </div>
+        <div id="inbox-list"></div>
+      </div>
+
+      <div id="panel-tactics" class="panel">
+        <h3>⚙️ Taktike</h3>
+        <div style="display:flex;gap:8px;align-items:center;justify-content:center;margin-top:8px">
+          <label>Izaberi taktiku:
+            <select id="tactic-tab-select">
+              <option value="balanced">Uravnoteženo</option>
+              <option value="attacking">Napadački</option>
+              <option value="defensive">Defanzivno</option>
+              <option value="counter">Kontra</option>
+            </select>
+          </label>
+          <button id="btn-save-tactic" class="secondary">Sačuvaj taktiku</button>
+        </div>
+      </div>
+
+      <div id="panel-finance" class="panel">
+        <h3>💼 Finansije</h3>
+        <div id="finance-content"></div>
+        <h4>Transakcije (istorija)</h4>
+        <div id="transactions-list" class="stats-box"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PLAYER DETAILS MODAL -->
+  <div id="modal-player" class="modal" aria-hidden="true">
+    <div class="modal-box">
+      <div id="modal-player-content"></div>
+      <div class="modal-buttons">
+        <button id="modal-player-close" class="secondary">Zatvori</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MATCH LIVE MODAL -->
+  <div id="modal-live" class="modal" aria-hidden="true">
+    <div class="modal-box">
+      <div id="live-header" style="display:flex;justify-content:space-between;align-items:center;">
+        <div id="live-teams" style="font-weight:700"></div>
+        <div id="live-timer" style="font-size:1.2rem;color:#ffd54a">0'</div>
+      </div>
+
+      <div id="live-stadium" style="margin:8px 0;color:#cfcfcf"></div>
+
+      <div style="display:flex;gap:8px;justify-content:center;margin:6px 0">
+        <button id="live-speed-1" class="secondary">1s/min</button>
+        <button id="live-speed-05" class="secondary">0.5s/min</button>
+        <button id="live-pause" class="secondary">Pause</button>
+      </div>
+
+      <div id="half-tactic-controls" style="display:none;gap:8px;justify-content:center;align-items:center;margin:8px 0">
+        <label>Promeni taktiku tokom poluvremena:
+          <select id="live-half-tactic">
+            <option value="balanced">Uravnoteženo</option>
+            <option value="attacking">Napadački</option>
+            <option value="defensive">Defanzivno</option>
+            <option value="counter">Kontra</option>
+          </select>
+        </label>
+        <button id="btn-live-continue" class="secondary">Nastavi utakmicu</button>
+      </div>
+
+      <div id="live-events" class="match-log" style="max-height:260px;margin-top:8px"></div>
+
+      <div style="display:flex;gap:8px;justify-content:center;margin-top:10px">
+        <button id="btn-live-simulate" class="secondary">Simuliraj meč odmah</button>
+        <button id="btn-live-close" class="secondary">Zatvori</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- OFFER MODAL -->
+  <div id="modal-offer" class="modal" aria-hidden="true">
+    <div class="modal-box">
+      <div id="modal-offer-content"></div>
+      <div class="modal-buttons">
+        <button id="modal-offer-cancel" class="secondary">Nazad</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DELETE CONFIRM MODAL -->
+  <div id="modal-delete" class="modal" aria-hidden="true">
+    <div class="modal-box">
+      <p><strong>Da li ste sigurni?</strong><br>Brisanjem će biti uklonjeni sačuvani menadžer i podešavanja (sezona će se vratiti na 1).</p>
+      <div class="modal-buttons">
+        <button id="modal-yes" class="danger">Da, izbriši</button>
+        <button id="modal-no" class="secondary">Ne</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- teams data file must be included BEFORE script.js -->
+  <script src="teams/superliga.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
